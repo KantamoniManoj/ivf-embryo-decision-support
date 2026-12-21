@@ -46,15 +46,16 @@ st.markdown(
 # ---------------------------------------------------------
 # Paths & Constants
 # ---------------------------------------------------------
-MODEL_PATH = Path(
-    "C:\\Users\\manoj\\OneDrive\\Desktop\\Garbha Analytics\\models\\model_logreg_embryo_stage.joblib")
-CLEAN_PATH = Path(
-    "C:\\Users\\manoj\\OneDrive\\Desktop\\Garbha Analytics\\data\\Processed\\data2_cleaned.csv")
-ROI_PATH = Path(
-    "C:\\Users\\manoj\\OneDrive\\Desktop\\Garbha Analytics\\data\\Processed\\phase6_roi_logreg.csv")
-OOF_PATH = Path(
-    "C:\\Users\\manoj\\OneDrive\\Desktop\\Garbha Analytics\\data\\Processed\\data2_oof_predictions.csv")
+# ---------------------------------------------------------
+# Paths & Constants (portable for Windows & Streamlit Cloud)
+# ---------------------------------------------------------
+APP_DIR = Path(__file__).resolve().parent
+BASE_DIR = APP_DIR.parent if APP_DIR.name.lower() == "app" else APP_DIR
 
+MODEL_PATH = BASE_DIR / "models" / "model_logreg_embryo_stage.joblib"
+CLEAN_PATH = BASE_DIR / "data" / "Processed" / "data2_cleaned.csv"
+ROI_PATH = BASE_DIR / "data" / "Processed" / "phase6_roi_logreg.csv"
+OOF_PATH = BASE_DIR / "data" / "Processed" / "data2_oof_predictions.csv"
 FEAT_EMB_NUM = [
     "transferred_embryos",
     "has_top_gardner_flag",
