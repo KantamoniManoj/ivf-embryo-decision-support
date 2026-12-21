@@ -1,4 +1,6 @@
+data/raw/
 data/Raw/
+Data/Raw/
 *.xlsx
 *.xls
 __pycache__/
