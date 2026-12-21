@@ -28,7 +28,7 @@ from sklearn.tree import DecisionTreeClassifier
 warnings.filterwarnings("ignore")
 
 DATA_PATH = Path(
-    "C:\\Users\\manoj\\OneDrive\\Desktop\\Garbha Analytics\\data\\processed\\data2_cleaned.csv")
+    "C:\\Users\\manoj\\OneDrive\\Desktop\\Garbha Analytics\\data\\Processed\\data2_cleaned.csv")
 OUT_MODEL_DIR = Path("models")
 OUT_MODEL_DIR.mkdir(parents=True, exist_ok=True)
 

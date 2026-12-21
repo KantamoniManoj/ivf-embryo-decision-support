@@ -7,8 +7,10 @@ import pandas as pd
 
 warnings.filterwarnings("ignore", category=UserWarning, module="openpyxl")
 
-RAW_PATH = Path("C:\\Users\\manoj\\OneDrive\\Desktop\\Garbha Analytics\\Data\\DATA\\Raw\\Reports and Dashboards Data2.xlsx")
-OUT_PATH = Path("C:\\Users\\manoj\\OneDrive\\Desktop\\Garbha Analytics\\Data\\DATA\\Processed\\data2_cleaned.csv")
+RAW_PATH = Path(
+    "C:\\Users\\manoj\\OneDrive\\Desktop\\Garbha Analytics\\data\\Raw\\Reports and Dashboards Data2.xlsx")
+OUT_PATH = Path(
+    "C:\\Users\\manoj\\OneDrive\\Desktop\\Garbha Analytics\\data\\Processed\\data2_cleaned.csv")
 
 
 def snake_case(col: str) -> str:
@@ -113,18 +115,23 @@ def main():
     )
     df["pn2_count"] = df["2pn_no"].apply(parse_sum_ints)
     df["embryos_formed_count"] = df["embryos_formed"].apply(parse_sum_ints)
-    df["embryos_frozen_count"] = df["no_of_embryos_frozen"].apply(parse_sum_ints)
+    df["embryos_frozen_count"] = df["no_of_embryos_frozen"].apply(
+        parse_sum_ints)
 
     # 3. Standardize text casing & whitespace
-    df["male_female_combined"] = df["male_female_combined"].astype(str).str.strip().str.upper()
+    df["male_female_combined"] = df["male_female_combined"].astype(
+        str).str.strip().str.upper()
     df["cause_clean"] = df["cause"].astype(str).str.strip().str.lower()
     df["cause_grouped"] = df["cause_clean"].apply(standardize_cause)
     df["protocol"] = df["protocol"].astype(str).str.strip().str.lower()
-    df["stimulation"] = df["stimulation"].astype(str).str.strip().str.upper().str.replace(" ", "_")
+    df["stimulation"] = df["stimulation"].astype(
+        str).str.strip().str.upper().str.replace(" ", "_")
     df["trigger"] = df["trigger"].astype(str).str.strip().str.lower()
-    df["endo_prep"] = df["endo_prep"].astype(str).str.strip().str.lower().str.replace(" ", "_")
+    df["endo_prep"] = df["endo_prep"].astype(
+        str).str.strip().str.lower().str.replace(" ", "_")
     df["morphology"] = df["morphology"].astype(str).str.strip().str.upper()
-    df["day_of_embryo_transfer"] = df["day_of_embryo_transfer"].astype(str).str.strip().str.upper()
+    df["day_of_embryo_transfer"] = df["day_of_embryo_transfer"].astype(
+        str).str.strip().str.upper()
     df["emb_g_p"] = df["emb_g_p"].astype(str).str.strip().str.lower()
 
     # 4. Prevent models from treating category codes as ordinal numbers
@@ -143,22 +150,30 @@ def main():
     df["sperm_category"] = df["sperm"].apply(parse_sperm_category)
     df["grading_mismatch_flag"] = (
         ((df["blast_y_n"] == 0) & df["best_stage"].isin(
-            ["expanded_or_full_blast", "hatching_blast", "expanding_blast", "early_blast"]
+            ["expanded_or_full_blast", "hatching_blast",
+                "expanding_blast", "early_blast"]
         ))
         | ((df["good_blast"] == 1) & (df["emb_g_p"] == "p"))
     ).astype(int)
 
     # 6. Domain IVF efficiency ratios (safe division + biological edge-case handling)
-    df["maturity_rate"] = df["m2_oocytes"] / df["total_oocytes"].replace(0, np.nan)
-    df["fertilization_rate"] = df["pn2_count"] / df["m2_oocytes"].replace(0, np.nan)
+    df["maturity_rate"] = df["m2_oocytes"] / \
+        df["total_oocytes"].replace(0, np.nan)
+    df["fertilization_rate"] = df["pn2_count"] / \
+        df["m2_oocytes"].replace(0, np.nan)
     df["fertilization_rate_capped"] = df["fertilization_rate"].clip(upper=1.0)
     df["fert_gt_m2_flag"] = (df["pn2_count"] > df["m2_oocytes"]).astype(int)
-    df["fert_per_total_oocyte"] = df["pn2_count"] / df["total_oocytes"].replace(0, np.nan)
-    df["embryo_conversion_rate"] = df["embryos_formed_count"] / df["pn2_count"].replace(0, np.nan)
-    df["freeze_rate"] = df["embryos_frozen_count"] / df["embryos_formed_count"].replace(0, np.nan)
+    df["fert_per_total_oocyte"] = df["pn2_count"] / \
+        df["total_oocytes"].replace(0, np.nan)
+    df["embryo_conversion_rate"] = df["embryos_formed_count"] / \
+        df["pn2_count"].replace(0, np.nan)
+    df["freeze_rate"] = df["embryos_frozen_count"] / \
+        df["embryos_formed_count"].replace(0, np.nan)
     df["afc_per_age"] = df["afc"] / df["age"]
-    df["e2_per_large_follicle"] = df["e2_on_trigger_day"] / df["large_follicles"].replace(0, np.nan)
-    df["optimal_et_7_to_9_flag"] = df["et"].between(7.0, 9.0, inclusive="both").astype(int)
+    df["e2_per_large_follicle"] = df["e2_on_trigger_day"] / \
+        df["large_follicles"].replace(0, np.nan)
+    df["optimal_et_7_to_9_flag"] = df["et"].between(
+        7.0, 9.0, inclusive="both").astype(int)
     df["is_d5_good_blast_flag"] = (
         (df["day_of_embryo_transfer"] == "D5")
         & df["best_stage"].isin(["expanded_or_full_blast", "hatching_blast"])
@@ -179,7 +194,8 @@ def main():
 
     meta_cols = ["patient_group_id", "cycle_no"]
     target_col = ["clinical_preg"]
-    feature_cols = [c for c in clean_df.columns if c not in meta_cols + target_col]
+    feature_cols = [
+        c for c in clean_df.columns if c not in meta_cols + target_col]
     clean_df = clean_df[meta_cols + feature_cols + target_col]
 
     # Automated quality assertions
@@ -189,7 +205,8 @@ def main():
 
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     clean_df.to_csv(OUT_PATH, index=False)
-    print(f"Saved {OUT_PATH} -> {clean_df.shape[0]} rows x {clean_df.shape[1]} cols")
+    print(
+        f"Saved {OUT_PATH} -> {clean_df.shape[0]} rows x {clean_df.shape[1]} cols")
 
 
 if __name__ == "__main__":
