@@ -1,1 +1,6 @@
-\Raw
+data/Raw/
+*.xlsx
+*.xls
+__pycache__/
+.venv/
+.env
